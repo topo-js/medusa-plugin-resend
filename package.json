@@ -1,6 +1,6 @@
 {
   "name": "@topo-js/medusa-plugin-resend",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Resend emails for Medusa 2: a notification provider plus ready-made, themeable React Email templates (en/es) and subscribers for the store's transactional emails: order placed, shipped, delivered, canceled, order transfer, password reset, email verification and admin invites.",
   "license": "MIT",
   "author": "TOPO",
