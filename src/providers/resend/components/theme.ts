@@ -8,6 +8,7 @@ export type ResolvedTheme = {
   footer?: string;
   supportEmail?: string;
   timeZone: string;
+  square: boolean;
   colors: Required<NonNullable<ResendTheme["colors"]>>;
 };
 
@@ -18,6 +19,7 @@ export const DEFAULT_THEME: ResolvedTheme = {
   fontFamily:
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   timeZone: "UTC",
+  square: false,
   colors: {
     primary: "#18181b",
     primaryText: "#ffffff",
@@ -44,6 +46,10 @@ const stripUndefined = <T extends object>(value: T): Partial<T> =>
   Object.fromEntries(
     Object.entries(value).filter(([, v]) => v !== undefined),
   ) as Partial<T>;
+
+/** A corner radius, 0 when the theme is `square`. */
+export const radius = (theme: ResolvedTheme, px: number | string) =>
+  theme.square ? 0 : px;
 
 /** "Shop <orders@shop.example>" -> "Shop". */
 export const senderName = (from?: string) =>

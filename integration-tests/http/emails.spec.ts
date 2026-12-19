@@ -1,6 +1,9 @@
 import path from "path";
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils";
-import { createOrderWorkflow } from "@medusajs/medusa/core-flows";
+import {
+  createOrderWorkflow,
+  refundPaymentWorkflow,
+} from "@medusajs/medusa/core-flows";
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
 import { StepResponse } from "@medusajs/framework/workflows-sdk";
 import { createAdminHeaders } from "../helpers/auth";
@@ -258,6 +261,59 @@ medusaIntegrationTestRunner({
       );
       expect(body.html).toContain("https://carrier.test/TRK1");
       expect(body.html).not.toContain("Serum");
+    });
+
+    it("emails each refund of a captured payment", async () => {
+      const container = getContainer();
+      const { result: order } = await createOrderWorkflow(container).run({
+        input: {
+          region_id: regionId,
+          email: "refund@example.com",
+          currency_code: "eur",
+          items: [{ title: "Gel", quantity: 2, unit_price: 10 }],
+        },
+      });
+
+      const payments = container.resolve(Modules.PAYMENT);
+      const [collection] = await payments.createPaymentCollections([
+        { currency_code: "eur", amount: 20 },
+      ]);
+      await container.resolve(ContainerRegistrationKeys.LINK).create({
+        [Modules.ORDER]: { order_id: order.id },
+        [Modules.PAYMENT]: { payment_collection_id: collection.id },
+      });
+      const session = await payments.createPaymentSession(collection.id, {
+        provider_id: "pp_system_default",
+        currency_code: "eur",
+        amount: 20,
+        data: {},
+      });
+      const payment = await payments.authorizePaymentSession(session.id, {});
+      await payments.capturePayment({ payment_id: payment.id });
+
+      await refundPaymentWorkflow(container).run({
+        input: { payment_id: payment.id, amount: 5 },
+      });
+      const { body: first } = await emailTo("refund@example.com");
+      expect(first.subject).toBe(
+        `Te hemos devuelto el dinero del pedido nº ${order.display_id}`,
+      );
+      expect(first.text).toMatch(/5,00\s€/);
+      expect(first.text).not.toContain("Reembolsado en total");
+      expect(first.text).toMatch(/Pagado\s+20,00\s€/);
+
+      await refundPaymentWorkflow(container).run({
+        input: { payment_id: payment.id, amount: 3 },
+      });
+      const { body: second } = await waitFor(() =>
+        resend.requests.find(
+          (r) =>
+            r.body.to?.includes("refund@example.com") &&
+            r.body.text?.includes("Reembolsado en total"),
+        ),
+      );
+      expect(second.text).toMatch(/Reembolsado\s+3,00\s€/);
+      expect(second.text).toMatch(/Reembolsado en total\s+8,00\s€/);
     });
   },
 });

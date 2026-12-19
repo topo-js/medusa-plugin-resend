@@ -91,6 +91,35 @@ export const en = {
     unexpectedBody:
       "If you didn't ask for the cancellation or want your order back, reply to this email and we'll look into it with you.",
   },
+  orderRefunded: {
+    subject: (id: string | number) => `We've refunded your order #${id}`,
+    preview: (id: string | number, amount: string) =>
+      `We've refunded ${amount} for order #${id}.`,
+    eyebrow: (id: string | number) => `Order #${id} · Refund`,
+    title: (amount: string) => `We've refunded you ${amount}`,
+    lead: "The money goes back to the payment method you used. Depending on your bank, it can take a few days to show.",
+    detailsTitle: "Refund details",
+    amount: "Refunded",
+    refundedTotal: "Refunded so far",
+    paidTotal: "Paid",
+    note: "Keep this email as proof of the refund.",
+  },
+  abandonedCart: {
+    subject: (last: boolean): string =>
+      last ? "Your cart is about to expire" : "You left something in your cart",
+    preview: "Your cart is saved. Pick up where you left off.",
+    label: "Your cart",
+    eyebrow: "Your cart is waiting",
+    title: (firstName?: string | null) =>
+      firstName ? `${firstName}, your cart is saved` : "Your cart is saved",
+    lead: "You left these in your cart. They're still there, ready for checkout whenever you are.",
+    lastLead:
+      "This is our last reminder: we can't keep these items for you much longer.",
+    button: "Back to my cart",
+    itemsTitle: "In your cart",
+    reason: (store: string) =>
+      `You are receiving this email because you left items in your cart at ${store}.`,
+  },
   orderTransferRequested: {
     subject: (id: string | number) => `Confirm the transfer of order #${id}`,
     preview: (id: string | number) =>

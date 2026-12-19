@@ -12,10 +12,15 @@
 | `order-shipped`            | `shipment.created`                      | order email         | carrier tracking, else the order page        |
 | `order-delivered`          | `delivery.created`                      | order email         | order page, returns page                     |
 | `order-canceled`           | `order.canceled`                        | order email         | storefront                                   |
+| `order-refunded`           | `payment.refunded`                      | order email         | storefront order page                        |
 | `order-transfer-requested` | `order.transfer_requested`              | order email         | storefront transfer page (accept or decline) |
 | `password-reset`           | `auth.password_reset`                   | customer or user    | storefront reset page; dashboard's for users |
 | `user-invite`              | `invite.created`, `invite.resent`       | invited admin user  | dashboard invite page                        |
 | `email-verification`       | `auth.verification_requested` (`email`) | new account's email | storefront verification page                 |
+
+`order-refunded` is sent once per refund (an order refunded in two parts gets two emails), with the amount, the running total after an earlier refund, and what the order's payments charged. Canceling a paid order in the admin refunds it, so the customer gets both the cancellation and the refund email.
+
+The provider also has a default `abandoned-cart` template for the reminders of [@topo-js/medusa-plugin-abandoned-cart](https://github.com/topo-js/medusa-plugin-abandoned-cart): that plugin sends them, this one only renders them, so install both and there is nothing to register.
 
 Orders with `no_notification`, and shipments or deliveries created with notifications off in the admin, send nothing.
 
@@ -126,6 +131,7 @@ theme: {
   supportEmail: "help@shop.example",
   footer: "Shop S.L. · Main Street 1, Madrid",
   timeZone: "Europe/Madrid",                      // dates in the emails; default UTC
+  square: false,                                  // true: square corners on the card, buttons and photos
   colors: {
     primary: "#24374e",      // header band, buttons, progress
     primaryText: "#ffffff",
@@ -148,7 +154,7 @@ Your own templates get the same object as their `theme` prop.
 
 ### Add data with the `setEmailData` hook
 
-Every email is a workflow (`sendOrderPlacedEmailWorkflow`, `sendOrderShippedEmailWorkflow`, `sendOrderDeliveredEmailWorkflow`, `sendOrderCanceledEmailWorkflow`, `sendOrderTransferRequestedEmailWorkflow`, `sendPasswordResetEmailWorkflow`, `sendUserInviteEmailWorkflow`, `sendEmailVerificationWorkflow`) with a `setEmailData` hook. The hook gets the resource (`order`, `fulfillment`, `invite`...) and the template's `data` (`null` when the email is skipped); what the handler returns is merged over `data`.
+Every email is a workflow (`sendOrderPlacedEmailWorkflow`, `sendOrderShippedEmailWorkflow`, `sendOrderDeliveredEmailWorkflow`, `sendOrderCanceledEmailWorkflow`, `sendOrderRefundedEmailWorkflow`, `sendOrderTransferRequestedEmailWorkflow`, `sendPasswordResetEmailWorkflow`, `sendUserInviteEmailWorkflow`, `sendEmailVerificationWorkflow`) with a `setEmailData` hook. The hook gets the resource (`order`, `fulfillment`, `invite`...) and the template's `data` (`null` when the email is skipped); what the handler returns is merged over `data`.
 
 The default templates already show these optional props, filled only by a hook:
 
@@ -242,7 +248,7 @@ await container.resolve(Modules.NOTIFICATION).createNotifications({
 
 `data` is stored with the notification, so pass plain JSON (numbers, not BigNumber objects).
 
-Other `@topo-js` plugins (abandoned cart, back in stock, wishlist, dropshipping...) send their own notification templates: register a component for each of their names in `templates`, or publish a Resend template with that name.
+Other `@topo-js` plugins (back in stock, wishlist, dropshipping...) send their own notification templates: register a component for each of their names in `templates`, or publish a Resend template with that name. The abandoned cart plugin's `abandoned-cart` already has a default template.
 
 ### Provider data
 

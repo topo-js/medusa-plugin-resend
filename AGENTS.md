@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`@topo-js/medusa-plugin-resend`: Resend emails for Medusa 2: a notification provider, default React Email templates (en/es, themeable) and subscribers + workflows that send a store's transactional emails. Published to npm under the MIT licence. The emails come from pharmauto-medusajs (order placed/shipped/delivered/canceled, order transfer, password reset, user invite, email verification), made generic.
+`@topo-js/medusa-plugin-resend`: Resend emails for Medusa 2: a notification provider, default React Email templates (en/es, themeable) and subscribers + workflows that send a store's transactional emails. Published to npm under the MIT licence. The emails come from pharmauto-medusajs (order placed/shipped/delivered/canceled, order transfer, password reset, user invite, email verification), made generic, plus the refund email and the template of @topo-js/medusa-plugin-abandoned-cart's reminders.
 
 Local checks are `npm run lint`, `npm run typecheck`, `npm run build` and `npm run test:unit`. The integration tests need Postgres and run only in CI (`tests.yml`); don't set up a local database to run them.
 

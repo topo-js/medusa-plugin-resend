@@ -93,6 +93,38 @@ export const es: EmailMessages = {
     unexpectedBody:
       "Si no has pedido tú la cancelación o quieres recuperar el pedido, responde a este correo y lo revisamos contigo.",
   },
+  orderRefunded: {
+    subject: (id) => `Te hemos devuelto el dinero del pedido nº ${id}`,
+    preview: (id, amount) => `Te hemos devuelto ${amount} del pedido nº ${id}.`,
+    eyebrow: (id) => `Pedido nº ${id} · Reembolso`,
+    title: (amount) => `Te hemos devuelto ${amount}`,
+    lead: "El dinero vuelve al mismo método de pago que usaste. Según tu banco, puede tardar unos días en aparecer.",
+    detailsTitle: "Detalle del reembolso",
+    amount: "Reembolsado",
+    refundedTotal: "Reembolsado en total",
+    paidTotal: "Pagado",
+    note: "Guarda este correo como justificante del reembolso.",
+  },
+  abandonedCart: {
+    subject: (last) =>
+      last
+        ? "Tu carrito está a punto de caducar"
+        : "Te has dejado algo en el carrito",
+    preview: "Tu carrito sigue guardado. Sigue donde lo dejaste.",
+    label: "Tu carrito",
+    eyebrow: "Tu carrito te espera",
+    title: (firstName) =>
+      firstName
+        ? `${firstName}, tu carrito sigue guardado`
+        : "Tu carrito sigue guardado",
+    lead: "Te dejaste estos productos en el carrito. Siguen ahí, listos para cuando quieras terminar la compra.",
+    lastLead:
+      "Es nuestro último aviso: no podemos guardarte estos productos mucho más tiempo.",
+    button: "Volver a mi carrito",
+    itemsTitle: "En tu carrito",
+    reason: (store) =>
+      `Recibes este correo porque dejaste productos en tu carrito de ${store}.`,
+  },
   orderTransferRequested: {
     subject: (id) => `Confirma la vinculación del pedido nº ${id}`,
     preview: (id) =>

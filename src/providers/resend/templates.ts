@@ -22,6 +22,12 @@ import UserInviteEmail, {
 import EmailVerificationEmail, {
   subject as emailVerificationSubject,
 } from "./emails/email-verification";
+import OrderRefundedEmail, {
+  subject as orderRefundedSubject,
+} from "./emails/order-refunded";
+import AbandonedCartEmail, {
+  subject as abandonedCartSubject,
+} from "./emails/abandoned-cart";
 import {
   ResendEmailTemplates,
   type ResendEmailTemplate,
@@ -64,5 +70,13 @@ export const defaultTemplates: Record<
   [ResendEmailTemplates.EMAIL_VERIFICATION]: {
     component: EmailVerificationEmail,
     subject: emailVerificationSubject,
+  },
+  [ResendEmailTemplates.ORDER_REFUNDED]: {
+    component: OrderRefundedEmail,
+    subject: orderRefundedSubject,
+  },
+  [ResendEmailTemplates.ABANDONED_CART]: {
+    component: AbandonedCartEmail,
+    subject: abandonedCartSubject,
   },
 };

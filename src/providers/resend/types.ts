@@ -50,6 +50,8 @@ export type ResendTheme = {
   supportEmail?: string;
   /** IANA time zone for dates in the emails. Default `UTC`. */
   timeZone?: string;
+  /** Square corners on the card, buttons and photos, for boxy brands. Default `false` (rounded). */
+  square?: boolean;
   colors?: {
     /** Buttons, header band and progress bar. */
     primary?: string;
@@ -113,6 +115,9 @@ export const ResendEmailTemplates = {
   PASSWORD_RESET: "password-reset",
   USER_INVITE: "user-invite",
   EMAIL_VERIFICATION: "email-verification",
+  ORDER_REFUNDED: "order-refunded",
+  /** Sent by @topo-js/medusa-plugin-abandoned-cart, not by this plugin. */
+  ABANDONED_CART: "abandoned-cart",
 } as const;
 
 export type ResendEmailTemplateName =
@@ -224,4 +229,36 @@ export type EmailVerificationEmailProps = EmailBaseProps & {
   url: string;
   /** ISO date the link stops working. */
   expiresAt?: string | null;
+};
+
+export type OrderRefundedEmailProps = EmailBaseProps & {
+  displayId: number | string;
+  orderUrl: string;
+  firstName?: string | null;
+  currency: string;
+  /** This refund. */
+  amount: number;
+  /** Every refund of the order so far, this one included. */
+  refundedTotal: number;
+  /** What the order's payments charged. */
+  paidTotal: number;
+};
+
+/** The `data` of @topo-js/medusa-plugin-abandoned-cart's reminders (the fields the template reads). */
+export type AbandonedCartEmailProps = EmailBaseProps & {
+  first_name?: string | null;
+  currency_code: string;
+  recovery_url: string;
+  items: {
+    title?: string | null;
+    product_title?: string | null;
+    variant_title?: string | null;
+    thumbnail?: string | null;
+    quantity: number;
+    total?: number | null;
+  }[];
+  /** The items' total, tax included. */
+  item_total?: number | null;
+  /** 1 of 3, 2 of 3... The last one says so. */
+  reminder: { number: number; count: number };
 };

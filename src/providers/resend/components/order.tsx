@@ -3,6 +3,7 @@ import type { EmailAddress, EmailItem } from "../types";
 import { useEmailContext } from "./context";
 import { money } from "./format";
 import { useText } from "./layout";
+import { radius } from "./theme";
 
 /** The order's way home. Steps before `step` are done; `step` is where it is now. */
 export const Progress = ({ step }: { step: 0 | 1 | 2 }) => {
@@ -27,7 +28,7 @@ export const Progress = ({ step }: { step: 0 | 1 | 2 }) => {
               height: 6,
               lineHeight: "6px",
               fontSize: 0,
-              borderRadius: 3,
+              borderRadius: radius(theme, 3),
               background:
                 i < step
                   ? colors.accent
@@ -95,7 +96,7 @@ export const ItemList = ({
                     style={{
                       width: 72,
                       height: 72,
-                      borderRadius: 10,
+                      borderRadius: radius(theme, 10),
                       background: colors.background,
                     }}
                   >
@@ -104,7 +105,10 @@ export const ItemList = ({
                         src={item.thumbnail}
                         width={64}
                         alt=""
-                        style={{ margin: "0 auto", borderRadius: 8 }}
+                        style={{
+                          margin: "0 auto",
+                          borderRadius: radius(theme, 8),
+                        }}
                       />
                     )}
                   </td>

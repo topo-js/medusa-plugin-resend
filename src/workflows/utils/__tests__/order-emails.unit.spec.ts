@@ -4,6 +4,7 @@ import {
   emailItem,
   fulfillmentItems,
   orderTotals,
+  refundAmounts,
 } from "../order-emails";
 
 describe("order email mappers", () => {
@@ -137,5 +138,17 @@ describe("order email mappers", () => {
       email.data,
     );
     expect(withEmailData({ email: null, result: {} })).toBeNull();
+  });
+
+  it("picks the payment's newest refund and adds up the order's", () => {
+    const first = { id: "ref_1", amount: 5, created_at: "2026-12-01T10:00:00Z" };
+    const second = { id: "ref_2", amount: "7.5", created_at: "2026-12-02T10:00:00Z" };
+
+    expect(refundAmounts([first, second], [first, second, null])).toEqual({
+      refund: second,
+      amount: 7.5,
+      refundedTotal: 12.5,
+    });
+    expect(refundAmounts([], [first])).toBeNull();
   });
 });

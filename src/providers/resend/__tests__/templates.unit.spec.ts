@@ -129,6 +129,47 @@ describe("default templates", () => {
     expect(text).toContain("Tienes 30 días desde la entrega para devolverlo");
   });
 
+  describe("order-refunded", () => {
+    it("shows the refund, and the running total only after an earlier one", async () => {
+      const single = await renderTemplate("order-refunded", { locale: "es" });
+      const partial = await renderTemplate("order-refunded", {
+        refundedTotal: 20,
+      });
+
+      expect(single.subject).toBe("Te hemos devuelto el dinero del pedido nº 1042");
+      expect(single.text).toMatch(/te hemos devuelto 12,50\s€/i);
+      expect(single.text).not.toContain("Reembolsado en total");
+      expect(partial.text).toMatch(/Refunded so far\s+€20\.00/);
+    });
+  });
+
+  describe("abandoned-cart", () => {
+    it("links the recovery URL and says when it is the last reminder", async () => {
+      const first = await renderTemplate("abandoned-cart");
+      const last = await renderTemplate("abandoned-cart", {
+        reminder: { number: 3, count: 3 },
+      });
+
+      expect(first.subject).toBe("You left something in your cart");
+      expect(first.html).toContain(
+        'href="https://shop.example/cart/recover/cart_01PREVIEW"',
+      );
+      expect(first.text).toContain("€24.90");
+      expect(last.subject).toBe("Your cart is about to expire");
+      expect(last.text).toContain("last reminder");
+    });
+  });
+
+  it("draws square corners for a square theme", async () => {
+    const rounded = await renderTemplate("order-refunded");
+    const square = await renderTemplate("order-refunded", {
+      theme: { square: true },
+    });
+
+    expect(rounded.html).toContain("border-radius:999px");
+    expect(square.html).not.toMatch(/border-radius:[1-9]/);
+  });
+
   it("uses the theme's store name, logo and colors", async () => {
     const { subject, html } = await renderTemplate("user-invite", {
       theme: {

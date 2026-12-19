@@ -15,6 +15,7 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 import type { EmailBaseProps } from "../types";
 import { createEmailContext, EmailContext, useEmailContext } from "./context";
+import { radius } from "./theme";
 
 // Read by the mail apps that support <style> (Apple Mail, Gmail...); every other style is inline.
 const css = `
@@ -147,13 +148,18 @@ export const Layout = ({
           <Container style={{ maxWidth: 624 }}>
             <Row>
               <Column style={{ padding: "32px 12px 40px" }}>
-                <Section style={{ background: colors.card, borderRadius: 16 }}>
+                <Section
+                  style={{
+                    background: colors.card,
+                    borderRadius: radius(theme, 16),
+                  }}
+                >
                   <Row>
                     <Column
                       className="px"
                       style={{
                         background: colors.primary,
-                        borderRadius: "16px 16px 0 0",
+                        borderRadius: radius(theme, "16px 16px 0 0"),
                         padding: "22px 40px",
                       }}
                     >
@@ -311,7 +317,7 @@ export const Sections = ({ sections }: { sections: SectionDef[] }) => {
                 width: 26,
                 height: 26,
                 lineHeight: "26px",
-                borderRadius: 13,
+                borderRadius: radius(theme, 13),
                 background: theme.colors.primary,
                 color: theme.colors.primaryText,
                 fontSize: 13,
@@ -355,7 +361,7 @@ export const Facts = ({ rows }: { rows: FactDef[] }) => {
       style={{
         borderCollapse: "separate",
         border: `1px solid ${theme.colors.border}`,
-        borderRadius: 12,
+        borderRadius: radius(theme, 12),
       }}
     >
       {rows

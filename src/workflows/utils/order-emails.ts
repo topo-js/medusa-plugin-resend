@@ -154,3 +154,41 @@ export const emailLocale = (
   orderLocale: string | null | undefined,
   fallback: string,
 ) => orderLocale || fallback;
+
+export type EmailRefund = {
+  id: string;
+  amount?: unknown;
+  created_at?: Date | string | null;
+};
+
+/**
+ * The refund `payment.refunded` is about (the payment's newest) and the total refunded on the
+ * order's payments so far, this one included.
+ */
+export const refundAmounts = (
+  paymentRefunds: (EmailRefund | null)[] | null | undefined,
+  allRefunds: (EmailRefund | null)[] | null | undefined,
+) => {
+  const newest = (paymentRefunds ?? [])
+    .flatMap((r) => (r ? [r] : []))
+    .sort(
+      (a, b) =>
+        new Date(b.created_at ?? 0).getTime() -
+        new Date(a.created_at ?? 0).getTime(),
+    )[0];
+
+  if (!newest) {
+    return null;
+  }
+
+  const total = (allRefunds ?? []).reduce(
+    (sum, r) => sum + Number(r?.amount ?? 0),
+    0,
+  );
+
+  return {
+    refund: newest,
+    amount: Number(newest.amount),
+    refundedTotal: Math.max(total, Number(newest.amount)),
+  };
+};

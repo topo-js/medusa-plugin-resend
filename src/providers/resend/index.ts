@@ -10,6 +10,7 @@ export { EMAIL_LANGUAGES, getEmailMessages } from "./i18n";
 export type { EmailMessages } from "./i18n";
 export { ResendEmailTemplates } from "./types";
 export type {
+  AbandonedCartEmailProps,
   EmailAddress,
   EmailBaseProps,
   EmailDeliveryWindow,
@@ -18,6 +19,7 @@ export type {
   OrderCanceledEmailProps,
   OrderDeliveredEmailProps,
   OrderPlacedEmailProps,
+  OrderRefundedEmailProps,
   OrderShippedEmailProps,
   OrderTransferRequestedEmailProps,
   PasswordResetEmailProps,
